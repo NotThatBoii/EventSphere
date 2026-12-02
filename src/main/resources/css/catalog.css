@@ -39,18 +39,18 @@
 }
 
 .catalog-category-vip {
-    -fx-background-color: #3e2a69;
-    -fx-text-fill: #e9ddff;
+    -fx-background-color: #40286a;
+    -fx-text-fill: #f1dfff;
 }
 
 .catalog-category-premium {
-    -fx-background-color: #213e64;
-    -fx-text-fill: #d8eaff;
+    -fx-background-color: #173e51;
+    -fx-text-fill: #d5f2ff;
 }
 
 .catalog-category-general-admission {
-    -fx-background-color: #1d4546;
-    -fx-text-fill: #cbf9ee;
+    -fx-background-color: #293650;
+    -fx-text-fill: #dce5f2;
 }
 
 .catalog-stage {

@@ -1,6 +1,7 @@
 package com.eventsphere.controllers;
 
 import com.eventsphere.AppContext;
+import javafx.animation.FadeTransition;
 import javafx.animation.PauseTransition;
 import javafx.fxml.FXML;
 import javafx.geometry.Insets;
@@ -26,6 +27,7 @@ public final class ShellController {
     private static final System.Logger LOG = System.getLogger(ShellController.class.getName());
     private final Map<String, Button> buttons = new LinkedHashMap<>();
     private final PauseTransition toastTimer = new PauseTransition(Duration.seconds(4));
+    private final FadeTransition toastFade = new FadeTransition(Duration.millis(150));
     @FXML private VBox sidebar;
     @FXML private VBox navigation;
     @FXML private VBox brandText;
@@ -47,6 +49,9 @@ public final class ShellController {
         sidebarToggle.setTooltip(new Tooltip("Toggle compact navigation"));
         currentDate.setText(LocalDate.now().format(DateTimeFormatter.ofPattern("EEE, MMM d, yyyy", Locale.ENGLISH)));
         StackPane.setMargin(notice, new Insets(0, 22, 22, 0));
+        toastFade.setNode(notice);
+        toastFade.setFromValue(0.45);
+        toastFade.setToValue(1);
         toastTimer.setOnFinished(event -> notice.setVisible(false));
 
         addNav("Dashboard", "M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z");
@@ -152,6 +157,7 @@ public final class ShellController {
         notice.getStyleClass().removeAll("toast-success", "toast-error");
         notice.getStyleClass().add(error ? "toast-error" : "toast-success");
         notice.setVisible(true);
+        toastFade.playFromStart();
         toastTimer.playFromStart();
     }
 }

@@ -80,7 +80,7 @@ public final class OverviewController {
                 stat("Confirmed bookings", all.confirmedBookings(), "Includes pending payment"),
                 stat("Tickets sold", all.soldTickets(), "Paid tickets"),
                 stat("Recorded revenue", Ui.money(all.revenueCentavos()), "Confirmed and paid"),
-                stat("Average occupancy", percentage(all.averageOccupancy()), "Mean across event seat maps"));
+                stat("Average occupancy", percentage(all.averageOccupancy()), "Mean across events"));
 
         LineChart<Number, Number> salesChart = lineChart(first, today);
         XYChart.Series<Number, Number> sales = new XYChart.Series<>();
@@ -159,7 +159,7 @@ public final class OverviewController {
                 stat("Tickets sold", snapshot.soldTickets(), "Paid tickets"),
                 stat("Confirmed bookings", snapshot.confirmedBookings(), "Includes pending payment"),
                 stat("Canceled bookings", snapshot.canceledBookings(), "Excluded from revenue"),
-                stat("Average occupancy", percentage(snapshot.averageOccupancy()), "Mean across event seat maps"),
+                stat("Average occupancy", percentage(snapshot.averageOccupancy()), "Mean across events"),
                 stat("Attendance rate", percentage(snapshot.attendance()), "Check-ins / seats held"));
 
         Node trendView = bookingTrend(snapshot.days());
@@ -244,10 +244,21 @@ public final class OverviewController {
 
     private static GridPane stats(VBox... children) {
         GridPane grid = grid();
-        columns(grid, 3);
         for (int index = 0; index < children.length; index++) {
             grid.add(children[index], index % 3, index / 3);
         }
+        columns(grid, 3);
+        grid.widthProperty().addListener((property, oldWidth, newWidth) -> {
+            int count = newWidth.doubleValue() >= 970 ? 6 : 3;
+            if (count != grid.getColumnConstraints().size()) {
+                grid.getColumnConstraints().clear();
+                columns(grid, count);
+                for (int index = 0; index < children.length; index++) {
+                    GridPane.setColumnIndex(children[index], index % count);
+                    GridPane.setRowIndex(children[index], index / count);
+                }
+            }
+        });
         return grid;
     }
 
@@ -259,7 +270,10 @@ public final class OverviewController {
         if (title.contains("revenue")) {
             metric.getStyleClass().add("accent");
         }
-        VBox box = new VBox(3, name, metric, Ui.muted(detail));
+        Label caption = Ui.muted(detail);
+        caption.setWrapText(true);
+        name.setWrapText(true);
+        VBox box = new VBox(3, name, metric, caption);
         box.getStyleClass().addAll("card", "dashboard-stat");
         box.setMinWidth(0);
         return box;

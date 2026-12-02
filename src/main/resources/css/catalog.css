@@ -1,0 +1,104 @@
+.catalog-status {
+    -fx-padding: 2 8 3 8;
+    -fx-background-radius: 10;
+    -fx-font-size: 11px;
+    -fx-font-weight: bold;
+}
+
+.catalog-status-active {
+    -fx-background-color: rgba(34, 197, 94, 0.16);
+    -fx-text-fill: #86efac;
+}
+
+.catalog-status-draft {
+    -fx-background-color: rgba(245, 158, 11, 0.16);
+    -fx-text-fill: #fde68a;
+}
+
+.catalog-status-completed {
+    -fx-background-color: rgba(139, 92, 246, 0.2);
+    -fx-text-fill: #c4b5fd;
+}
+
+.catalog-status-cancelled {
+    -fx-background-color: rgba(239, 68, 68, 0.16);
+    -fx-text-fill: #fca5a5;
+}
+
+.catalog-category {
+    -fx-padding: 4 8 4 8;
+    -fx-background-radius: 7;
+    -fx-font-size: 11px;
+    -fx-font-weight: bold;
+}
+
+.catalog-seat {
+    -fx-padding: 3 0 3 0;
+    -fx-background-radius: 5;
+    -fx-font-size: 10px;
+}
+
+.catalog-category-vip {
+    -fx-background-color: #3e2a69;
+    -fx-text-fill: #e9ddff;
+}
+
+.catalog-category-premium {
+    -fx-background-color: #213e64;
+    -fx-text-fill: #d8eaff;
+}
+
+.catalog-category-general-admission {
+    -fx-background-color: #1d4546;
+    -fx-text-fill: #cbf9ee;
+}
+
+.catalog-stage {
+    -fx-background-color: #2b254b;
+    -fx-background-radius: 8;
+    -fx-border-color: #534380;
+    -fx-border-radius: 8;
+    -fx-padding: 5 15 5 15;
+    -fx-font-size: 10px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #ddd0ff;
+}
+
+.catalog-section-title {
+    -fx-font-size: 10px;
+}
+
+.catalog-seat-scroll, .catalog-seat-scroll > .viewport {
+    -fx-background-color: #11182a;
+    -fx-background-radius: 8;
+}
+
+.catalog-seat-scroll {
+    -fx-border-color: #27324a;
+    -fx-border-radius: 8;
+}
+
+.catalog-dialog {
+    -fx-background-color: #192135;
+}
+
+.catalog-dialog .header-panel, .catalog-dialog .button-bar {
+    -fx-background-color: #192135;
+}
+
+.catalog-dialog .catalog-dialog-heading {
+    -fx-text-fill: #f8fafc;
+    -fx-font-size: 22px;
+    -fx-font-weight: bold;
+}
+
+.catalog-form-scroll, .catalog-form-scroll > .viewport {
+    -fx-background-color: transparent;
+}
+
+.catalog-error {
+    -fx-text-fill: #fecaca;
+    -fx-background-color: rgba(239, 68, 68, 0.12);
+    -fx-background-radius: 7;
+    -fx-padding: 7 10 7 10;
+}

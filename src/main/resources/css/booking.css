@@ -1,0 +1,251 @@
+.booking-card {
+    -fx-padding: 16;
+}
+
+.booking-field-label {
+    -fx-font-size: 11px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #C5CEE0;
+}
+
+.booking-count {
+    -fx-background-color: #24334D;
+    -fx-background-radius: 10;
+    -fx-padding: 4 8;
+    -fx-text-fill: #D4DDF1;
+    -fx-font-size: 11px;
+    -fx-font-weight: bold;
+}
+
+.seat-map-frame {
+    -fx-background-color: #0F172A;
+    -fx-background-radius: 9;
+    -fx-border-color: #27364E;
+    -fx-border-radius: 9;
+    -fx-padding: 8;
+}
+
+.seat-map {
+    -fx-padding: 3 5;
+}
+
+.venue-stage {
+    -fx-background-color: #25264A;
+    -fx-background-radius: 7 7 22 22;
+    -fx-border-color: #6255A4;
+    -fx-border-radius: 7 7 22 22;
+    -fx-border-width: 1;
+    -fx-text-fill: #DACDFE;
+    -fx-font-size: 10px;
+    -fx-font-weight: bold;
+    -fx-padding: 7 15;
+}
+
+.seat-row-label {
+    -fx-min-width: 23;
+    -fx-text-fill: #9AA9C3;
+    -fx-font-size: 10px;
+    -fx-font-weight: bold;
+}
+
+.seat-aisle {
+    -fx-min-width: 17;
+    -fx-pref-width: 17;
+}
+
+.chart-seat {
+    -fx-background-radius: 6 6 4 4;
+    -fx-border-radius: 6 6 4 4;
+    -fx-border-width: 1;
+    -fx-min-width: 28;
+    -fx-max-width: 28;
+    -fx-min-height: 28;
+    -fx-max-height: 28;
+    -fx-padding: 0;
+    -fx-font-size: 10px;
+    -fx-font-weight: bold;
+}
+
+.chart-seat:disabled {
+    -fx-opacity: 1;
+}
+
+.chart-seat:focused {
+    -fx-border-color: #F8FAFC;
+}
+
+.chart-seat.seat-available:hover {
+    -fx-border-color: #F8FAFC;
+}
+
+.seat-vip {
+    -fx-background-color: #40286A;
+    -fx-border-color: #926CC6;
+    -fx-text-fill: #F1DFFF;
+}
+
+.seat-premium {
+    -fx-background-color: #173E51;
+    -fx-border-color: #4C829D;
+    -fx-text-fill: #D5F2FF;
+}
+
+.seat-general-admission {
+    -fx-background-color: #293650;
+    -fx-border-color: #53647E;
+    -fx-text-fill: #DCE5F2;
+}
+
+.seat-reserved {
+    -fx-background-color: #493125;
+    -fx-border-color: #815638;
+    -fx-text-fill: #FFD3A4;
+}
+
+.seat-checked-in {
+    -fx-background-color: #173A32;
+    -fx-border-color: #3D765E;
+    -fx-text-fill: #B3F6D3;
+}
+
+.seat-selected {
+    -fx-background-color: #7145D4;
+    -fx-border-color: #B89DFF;
+    -fx-text-fill: #FFFFFF;
+}
+
+.chart-seat.seat-selected:hover {
+    -fx-background-color: #8056DC;
+}
+
+.legend-swatch {
+    -fx-min-width: 11;
+    -fx-max-width: 11;
+    -fx-min-height: 11;
+    -fx-max-height: 11;
+    -fx-background-radius: 3;
+    -fx-border-radius: 3;
+    -fx-border-width: 1;
+}
+
+.seat-legend-label {
+    -fx-font-size: 10px;
+    -fx-text-fill: #C1CCE0;
+}
+
+.recommendation-panel {
+    -fx-background-color: #141B30;
+    -fx-background-radius: 8;
+    -fx-border-color: #303958;
+    -fx-border-radius: 8;
+    -fx-padding: 12;
+}
+
+.reservation-summary {
+    -fx-background-color: #121B2E;
+    -fx-background-radius: 9;
+    -fx-padding: 12;
+}
+
+.reservation-total,
+.checkin-stat-value {
+    -fx-text-fill: #F8FAFC;
+    -fx-font-size: 24px;
+    -fx-font-weight: bold;
+}
+
+.booking-badge {
+    -fx-background-color: #293550;
+    -fx-background-radius: 6;
+    -fx-padding: 3 7;
+    -fx-font-size: 10px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #D7E0F5;
+}
+
+.booking-table .table-cell {
+    -fx-alignment: center-left;
+}
+
+.booking-badge-valid,
+.booking-badge-checked_in,
+.booking-badge-confirmed,
+.booking-badge-paid,
+.booking-notice-success {
+    -fx-background-color: #19382F;
+    -fx-text-fill: #B2F3D3;
+}
+
+.booking-badge-pending {
+    -fx-background-color: #433322;
+    -fx-text-fill: #FFDB9C;
+}
+
+.booking-badge-cancelled,
+.booking-notice-error {
+    -fx-background-color: #402730;
+    -fx-text-fill: #FFBDC9;
+}
+
+.booking-notice {
+    -fx-background-radius: 6;
+    -fx-padding: 8 10;
+    -fx-font-size: 11px;
+}
+
+.checkin-ok {
+    -fx-text-fill: #A2EBC6;
+}
+
+.checkin-failed {
+    -fx-text-fill: #FFB9C5;
+}
+
+.ticket-dialog {
+    -fx-padding: 15;
+}
+
+.booking-ticket {
+    -fx-background-color: #161831;
+    -fx-background-radius: 12;
+    -fx-border-width: 1;
+    -fx-border-color: #7563B4;
+    -fx-border-radius: 12;
+    -fx-padding: 20;
+}
+
+.ticket-brand {
+    -fx-text-fill: #C9B4FF;
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+}
+
+.ticket-event-name {
+    -fx-text-fill: #F8FAFC;
+    -fx-font-size: 27px;
+    -fx-font-weight: bold;
+}
+
+.ticket-meta,
+.ticket-field-label {
+    -fx-text-fill: #B2BDD5;
+    -fx-font-size: 11px;
+}
+
+.ticket-field-value {
+    -fx-text-fill: #F8FAFC;
+    -fx-font-weight: bold;
+}
+
+.ticket-information,
+.ticket-identifier {
+    -fx-border-width: 1 0 0 0;
+    -fx-border-color: #54497D;
+    -fx-border-style: dashed;
+    -fx-padding: 11 0 0 0;
+}
+
+.ticket-identifier .ticket-field-value {
+    -fx-font-family: "Consolas";
+    -fx-font-size: 15px;
+}

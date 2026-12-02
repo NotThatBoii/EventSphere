@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+
+<BorderPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="com.eventsphere.controllers.ShellController" styleClass="app-shell">
+    <left>
+        <VBox fx:id="sidebar" styleClass="sidebar" prefWidth="220" spacing="15">
+            <HBox fx:id="brand" alignment="CENTER_LEFT" spacing="9" styleClass="brand-row">
+                <StackPane fx:id="brandMark" styleClass="brand-mark" />
+                <VBox fx:id="brandText" spacing="1">
+                    <Label text="EventSphere" styleClass="brand-title" />
+                    <Label text="Organizer workspace" styleClass="brand-subtitle" />
+                </VBox>
+            </HBox>
+            <VBox fx:id="navigation" spacing="5" />
+            <Region VBox.vgrow="ALWAYS" />
+            <HBox fx:id="sidebarFooter" alignment="CENTER_LEFT" spacing="8" styleClass="sidebar-footer">
+                <Region styleClass="local-dot" />
+                <Label text="Local workspace" styleClass="brand-subtitle" />
+            </HBox>
+        </VBox>
+    </left>
+    <center>
+        <VBox styleClass="workspace">
+            <HBox alignment="CENTER_LEFT" spacing="12" styleClass="workspace-header">
+                <Button fx:id="sidebarToggle" styleClass="icon-button" accessibleText="Toggle compact navigation"
+                        onAction="#toggleSidebar" />
+                <Label fx:id="breadcrumb" styleClass="breadcrumb" />
+                <Region HBox.hgrow="ALWAYS" />
+                <Label fx:id="currentDate" styleClass="top-date" />
+            </HBox>
+            <StackPane VBox.vgrow="ALWAYS">
+                <ScrollPane fx:id="pageScroll" fitToWidth="true" hbarPolicy="NEVER" styleClass="workspace-scroll" />
+                <Label fx:id="notice" visible="false" managed="false" wrapText="true" maxWidth="430"
+                       mouseTransparent="true" styleClass="toast" StackPane.alignment="BOTTOM_RIGHT" />
+            </StackPane>
+        </VBox>
+    </center>
+</BorderPane>

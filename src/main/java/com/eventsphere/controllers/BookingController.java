@@ -69,13 +69,14 @@ public final class BookingController {
         events.setOnAction(event -> applyFilters());
         statuses.setOnAction(event -> applyFilters());
         Button reserve = action("New reservation", "button-primary", () -> app.navigate("Reservations"));
-        HBox toolbar = row(8, search, events, statuses, spacer(), reserve);
+        var toolbar = new javafx.scene.layout.FlowPane(8, 8, search, events, statuses, reserve);
         toolbar.getStyleClass().add("toolbar");
 
         configureTable();
-        VBox details = card(row(8, detailTitle, spacer(), preview, cancel), contact, seats);
+        VBox details = card(detailTitle, contact, seats, row(8, preview, cancel));
+        details.getStyleClass().add("booking-detail");
         refreshRecords();
-        return Ui.page("Bookings", "Find reservations, view tickets and release unused seats.", toolbar,
+        return Ui.page("Bookings", "", toolbar,
                 card(row(8, text("Reservation history", "section-title"), spacer(), count), table), details);
     }
 
@@ -90,7 +91,7 @@ public final class BookingController {
         statusColumn("Status", Booking::status, 102);
         table.setPlaceholder(text("No bookings match the selected filters.", "empty-state"));
         table.getStyleClass().add("booking-table");
-        table.setPrefHeight(310);
+        table.setPrefHeight(268);
         table.setFixedCellSize(44);
         SortedList<Booking> ordered = new SortedList<>(matches);
         ordered.comparatorProperty().bind(table.comparatorProperty());

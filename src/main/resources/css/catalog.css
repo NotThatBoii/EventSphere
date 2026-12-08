@@ -1,3 +1,8 @@
+.navigation-switch > .box { -fx-background-color: #323444; -fx-background-radius: 12; -fx-padding: 4 16 4 4; }
+.navigation-switch > .box > .mark { -fx-shape: "M 0 5 A 5 5 0 1 1 10 5 A 5 5 0 1 1 0 5"; -fx-background-color: #c1c0cf; -fx-padding: 6; }
+.navigation-switch:selected > .box { -fx-padding: 4 4 4 16; -fx-background-color: -es-purple; }
+.navigation-switch:focused > .box { -fx-border-color: -es-lavender; -fx-border-radius: 12; }
+.reset-panel { -fx-border-color: #543744; }
 .catalog-status {
     -fx-padding: 2 8 3 8;
     -fx-background-radius: 10;
@@ -39,17 +44,17 @@
 }
 
 .catalog-category-vip {
-    -fx-background-color: #40286a;
+    -fx-background-color: #3a274c;
     -fx-text-fill: #f1dfff;
 }
 
 .catalog-category-premium {
-    -fx-background-color: #173e51;
-    -fx-text-fill: #d5f2ff;
+    -fx-background-color: #292844;
+    -fx-text-fill: #d8d5ff;
 }
 
 .catalog-category-general-admission {
-    -fx-background-color: #293650;
+    -fx-background-color: #212c38;
     -fx-text-fill: #dce5f2;
 }
 
@@ -69,7 +74,7 @@
 }
 
 .catalog-seat-scroll, .catalog-seat-scroll > .viewport {
-    -fx-background-color: #11182a;
+    -fx-background-color: #13121c;
     -fx-background-radius: 8;
 }
 
@@ -79,11 +84,11 @@
 }
 
 .catalog-dialog {
-    -fx-background-color: #192135;
+    -fx-background-color: -es-card;
 }
 
 .catalog-dialog .header-panel, .catalog-dialog .button-bar {
-    -fx-background-color: #192135;
+    -fx-background-color: -es-card;
 }
 
 .catalog-dialog .catalog-dialog-heading {

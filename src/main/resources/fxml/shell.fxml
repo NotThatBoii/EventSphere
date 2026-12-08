@@ -12,7 +12,7 @@
 <BorderPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
             fx:controller="com.eventsphere.controllers.ShellController" styleClass="app-shell">
     <left>
-        <VBox fx:id="sidebar" styleClass="sidebar" prefWidth="220" spacing="15">
+        <VBox fx:id="sidebar" styleClass="sidebar" prefWidth="184" spacing="15">
             <HBox fx:id="brand" alignment="CENTER_LEFT" spacing="9" styleClass="brand-row">
                 <StackPane fx:id="brandMark" styleClass="brand-mark" />
                 <VBox fx:id="brandText" spacing="1">
@@ -33,6 +33,7 @@
             <HBox alignment="CENTER_LEFT" spacing="12" styleClass="workspace-header">
                 <Button fx:id="sidebarToggle" styleClass="icon-button" accessibleText="Toggle compact navigation"
                         onAction="#toggleSidebar" />
+                <Label text="Workspace   /" styleClass="brand-subtitle" />
                 <Label fx:id="breadcrumb" styleClass="breadcrumb" />
                 <Region HBox.hgrow="ALWAYS" />
                 <Label fx:id="currentDate" styleClass="top-date" />

@@ -56,6 +56,11 @@ import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
 import javafx.stage.Window;
 import javafx.util.StringConverter;
+import java.time.format.TextStyle;
+import java.util.Comparator;
+import javafx.scene.control.Separator;
+import javafx.scene.layout.FlowPane;
+import javafx.collections.ListChangeListener;
 
 public final class CatalogController {
     private static final DateTimeFormatter TIME_INPUT = DateTimeFormatter.ofPattern("HH:mm");
@@ -74,12 +79,34 @@ public final class CatalogController {
 
     public Node events() {
         TableView<Event> table = Ui.table();
-        Ui.column(table, "Event", Event::name, 237);
-        Ui.column(table, "Category", Event::category, 117);
-        Ui.column(table, "Venue", Event::venueName, 155);
-        Ui.column(table, "Starts", event -> Ui.DATE_TIME.format(event.startsAt()), 192);
+        TableColumn<Event, LocalDateTime> date = new TableColumn<>("Starts");
+        date.setCellValueFactory(cell -> new ReadOnlyObjectWrapper<>(cell.getValue().startsAt()));
+        date.setPrefWidth(72);
+        date.setCellFactory(column -> new TableCell<>() {
+            private final Label month = BookingUi.text("", "poster-kicker");
+            private final Label day = BookingUi.text("", "calendar-day");
+            private final VBox tile = new VBox(0, month, day);
+            @Override protected void updateItem(LocalDateTime start, boolean empty) {
+                super.updateItem(start, empty);
+                if (!empty && start != null) {
+                    month.setText(start.getMonth().getDisplayName(TextStyle.SHORT, Locale.ENGLISH)
+                            .toUpperCase(Locale.ENGLISH));
+                    day.setText(Integer.toString(start.getDayOfMonth()));
+                    tile.setAlignment(Pos.CENTER_LEFT);
+                    setGraphic(tile);
+                } else setGraphic(null);
+            }
+        });
+        table.getColumns().add(date);
+        directoryColumn(table, "Event", Event::name, Event::venueName);
+        Ui.column(table, "Category", Event::category, 115);
+        table.getColumns().getLast().setVisible(false);
+        Ui.column(table, "Venue", Event::venueName, 140);
+        table.getColumns().getLast().setVisible(false);
+        table.setTableMenuButtonVisible(true);
         statusColumn(table);
-        table.setPrefHeight(254);
+        table.setFixedCellSize(60);
+        table.setPrefHeight(340);
 
         List<Event> events = app.eventService().list();
         FilteredList<Event> filtered = filteredTable(table, events, events.isEmpty()
@@ -105,7 +132,7 @@ public final class CatalogController {
         create.setOnAction(action -> createEvent(create.getScene().getWindow()));
         HBox toolbar = toolbar(search, status, create);
         Label count = resultCount(filtered, "event");
-        VBox tableCard = card(toolbar, table, count);
+        VBox tableCard = card(Ui.heading("Event lineup"), table, count);
         VBox details = card();
         table.getSelectionModel().selectedItemProperty().addListener((value, before, after) -> eventDetails(details, after));
         if (events.isEmpty()) {
@@ -115,12 +142,13 @@ public final class CatalogController {
                     .ifPresentOrElse(table.getSelectionModel()::select, table.getSelectionModel()::selectFirst);
         }
 
-        return page("Events", "Create events, manage schedules, and set ticket prices.", tableCard, details);
+        return page("Events", "Create events, manage schedules, and set ticket prices.", toolbar, catalogPanels(tableCard, details, 54));
     }
 
     public Node venues() {
         TableView<Venue> table = Ui.table();
-        Ui.column(table, "Venue", Venue::name, 206);
+        directoryColumn(table, "Venue", Venue::name, Venue::location);
+        table.setFixedCellSize(60);
         Ui.column(table, "Capacity", Venue::capacity, 76);
         table.setPrefHeight(198);
 
@@ -145,7 +173,35 @@ public final class CatalogController {
             table.getSelectionModel().selectFirst();
         }
 
-        return page("Venues", "Configure seating capacity, aisle boundaries, and venue layouts.", venuePanels(tableCard, details));
+        return page("Venues", "Configure seating capacity, aisle boundaries, and venue layouts.", catalogPanels(tableCard, details, 39));
+    }
+
+    private static <T> void directoryColumn(TableView<T> table, String name, Function<T, String> title,
+                                             Function<T, String> subtitle) {
+        TableColumn<T, T> column = new TableColumn<>(name);
+        column.setPrefWidth(310);
+        column.setComparator(Comparator.comparing(title, String.CASE_INSENSITIVE_ORDER));
+        column.setCellValueFactory(cell -> new ReadOnlyObjectWrapper<>(cell.getValue()));
+        column.setCellFactory(ignored -> new TableCell<>() {
+            private final Label main = new Label();
+            private final Label detail = Ui.muted("");
+            private final VBox lines = new VBox(3, main, detail);
+            @Override protected void updateItem(T item, boolean empty) {
+                super.updateItem(item, empty);
+                if (empty || item == null) {
+                    setGraphic(null);
+                    setAccessibleText(null);
+                } else {
+                    main.setText(title.apply(item));
+                    main.getStyleClass().setAll("label", "list-main");
+                    detail.setText(subtitle.apply(item));
+                    lines.setAlignment(Pos.CENTER_LEFT);
+                    setGraphic(lines);
+                    setAccessibleText(main.getText() + " · " + detail.getText());
+                }
+            }
+        });
+        table.getColumns().add(column);
     }
 
     public Node settings() {
@@ -159,7 +215,8 @@ public final class CatalogController {
                 app.toast(message(failure), true);
             }
         });
-        VBox appearance = card(Ui.heading("Appearance"), compact);
+        compact.getStyleClass().add("navigation-switch");
+        VBox appearance = card(Ui.heading("Appearance"), new Separator(), compact);
 
         String path = app.database().path().toAbsolutePath().toString();
         TextField location = new TextField(path);
@@ -185,6 +242,7 @@ public final class CatalogController {
         });
         VBox demo = card(Ui.heading("Demonstration data"), wrappedMuted("Refresh the sample records for a demonstration. "
                 + "EventSphere keeps the records you created."), reset);
+        demo.getStyleClass().add("reset-panel");
         return page("Settings", "Manage your workspace and local data.", appearance, storage, demo);
     }
 
@@ -215,7 +273,10 @@ public final class CatalogController {
         title.setWrapText(true);
         HBox actions = new HBox(8, edit, cancel, delete);
         actions.setAlignment(Pos.CENTER_RIGHT);
-        HBox titleRow = titleRow(title, actions);
+        title.getStyleClass().add("catalog-poster-title");
+        VBox poster = new VBox(8, BookingUi.text(event.category().toUpperCase(Locale.ROOT), "poster-kicker"), title);
+        poster.getStyleClass().add("poster-copy");
+        title.maxWidthProperty().bind(poster.widthProperty().multiply(.57));
         Label summary = wrappedMuted("Event #" + event.id() + "  ·  " + event.category() + "  ·  "
                 + event.venueName() + "  ·  " + event.capacity() + " seats");
         Label schedule = wrappedMuted("Starts " + Ui.DATE_TIME.format(event.startsAt()) + "  /  Ends " + Ui.DATE_TIME.format(event.endsAt()));
@@ -225,7 +286,7 @@ public final class CatalogController {
         descriptionLabel.setVisible(!descriptionLabel.getText().isBlank());
         descriptionLabel.managedProperty().bind(descriptionLabel.visibleProperty());
 
-        HBox pricing = new HBox(8);
+        FlowPane pricing = new FlowPane(8, 8);
         for (TicketCategory category : TicketCategory.values()) {
             Long price = event.prices().get(category);
             if (price != null) {
@@ -234,7 +295,7 @@ public final class CatalogController {
                 pricing.getChildren().add(label);
             }
         }
-        card.getChildren().setAll(titleRow, summary, schedule, descriptionLabel, pricing);
+        card.getChildren().setAll(StageArt.poster(poster), summary, schedule, descriptionLabel, Ui.heading("Ticket prices"), pricing, actions);
     }
 
     private void venueDetails(VBox card, Venue venue) {
@@ -424,7 +485,7 @@ public final class CatalogController {
         return card;
     }
 
-    private static GridPane venuePanels(VBox list, VBox details) {
+    private static GridPane catalogPanels(VBox list, VBox details, int listPercent) {
         GridPane panels = new GridPane();
         panels.setHgap(14);
         panels.setVgap(14);
@@ -441,8 +502,8 @@ public final class CatalogController {
         panels.widthProperty().addListener((value, before, after) -> {
             boolean wide = after.doubleValue() >= 820;
             if (wide != (before.doubleValue() >= 820)) {
-                listColumn.setPercentWidth(wide ? 39 : 100);
-                previewColumn.setPercentWidth(wide ? 61 : 0);
+                listColumn.setPercentWidth(wide ? listPercent : 100);
+                previewColumn.setPercentWidth(wide ? 100 - listPercent : 0);
                 GridPane.setColumnIndex(details, wide ? 1 : 0);
                 GridPane.setRowIndex(details, wide ? 0 : 1);
             }
@@ -527,7 +588,7 @@ public final class CatalogController {
         Label count = Ui.muted("");
         Runnable update = () -> count.setText(rows.size() + " " + singular + (rows.size() == 1 ? "" : "s"));
         update.run();
-        rows.addListener((javafx.collections.ListChangeListener<T>) change -> update.run());
+        rows.addListener((ListChangeListener<T>) change -> update.run());
         return count;
     }
 

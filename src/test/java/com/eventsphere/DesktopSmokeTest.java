@@ -34,6 +34,17 @@ import java.util.concurrent.FutureTask;
 import java.util.concurrent.TimeUnit;
 
 import static org.junit.jupiter.api.Assertions.*;
+import java.util.Locale;
+import com.eventsphere.models.SeatingSection;
+import com.eventsphere.models.Venue;
+import java.time.LocalDateTime;
+import java.util.EnumMap;
+import com.eventsphere.models.TicketCategory;
+import com.eventsphere.models.Event;
+import com.eventsphere.models.EventStatus;
+import javafx.scene.input.KeyCode;
+import javafx.scene.input.KeyEvent;
+import javafx.scene.control.ScrollPane;
 
 @EnabledIfSystemProperty(named = "eventsphere.guiSmoke", matches = "true")
 class DesktopSmokeTest {
@@ -69,7 +80,7 @@ class DesktopSmokeTest {
                 capture(session.stage().getScene(), screenshots.resolve("01-dashboard.png"));
                 for (String screen : List.of("Events", "Venues", "Reports", "Settings")) {
                     nav(session.stage(), screen);
-                    capture(session.stage().getScene(), screenshots.resolve(screen.toLowerCase(java.util.Locale.ROOT) + ".png"));
+                    capture(session.stage().getScene(), screenshots.resolve(screen.toLowerCase(Locale.ROOT) + ".png"));
                 }
                 nav(session.stage(), "Reservations");
                 button(session.root(), "Find adjacent seats").fire();
@@ -98,6 +109,53 @@ class DesktopSmokeTest {
                 return null;
             });
         }
+    }
+
+    @Test
+    void navigatesTheLargestMapAtMinimumWindowSize() throws Exception {
+        onFx(() -> {
+            Stage stage = new Stage();
+            try {
+                AppContext app = Main.launchWindow(stage, storage.resolve("large-map.db"));
+                var section = new SeatingSection(0, "Floor", 1, 40);
+                var venue = app.venueService().save(new Venue(0,
+                        "Large hall", "Cebu", 26, 40, List.of(section)));
+                var start = LocalDateTime.now().plusDays(20);
+                var rates = new EnumMap<TicketCategory, Long>(
+                        TicketCategory.class);
+                for (var category : TicketCategory.values()) rates.put(category, 10000L);
+                var event = app.eventService().save(new Event(0, "Large show", "",
+                        "Music", venue.id(), "", start, start.plusHours(2), EventStatus.ACTIVE, rates, 0));
+                app.setSelectedEventId(event.id());
+                stage.setWidth(920);
+                stage.setHeight(630);
+                nav(stage, "Reservations");
+                var root = stage.getScene().getRoot();
+                var nodes = root.lookupAll(".chart-seat");
+                assertEquals(1040, nodes.size());
+                Button first = (Button) nodes.stream().filter(Node::isFocusTraversable).findFirst().orElseThrow();
+                first.requestFocus();
+                for (var direction : List.of(KeyCode.RIGHT, KeyCode.DOWN)) {
+                    int steps = direction == KeyCode.RIGHT ? 39 : 25;
+                    for (int i = 0; i < steps; i++) {
+                        stage.getScene().getFocusOwner().fireEvent(new KeyEvent(
+                                KeyEvent.KEY_PRESSED, "", "", direction, false, false, false, false));
+                    }
+                }
+                Button last = (Button) stage.getScene().getFocusOwner();
+                assertTrue(last.getAccessibleText().startsWith("Z40"), last.getAccessibleText());
+                var viewport = (ScrollPane) root.lookup("#reservation-seat-viewport");
+                assertTrue(viewport.getHvalue() > .9, "Far-right seat did not scroll into view");
+                assertTrue(viewport.getVvalue() > .9, "Last row did not scroll into view");
+                last.fire();
+                assertTrue(last.getAccessibleText().contains("selected"));
+                assertEquals(1, nodes.stream().filter(Node::isFocusTraversable).count());
+                assertFalse(button(root, "Confirm reservation").isDisabled());
+            } finally {
+                stage.close();
+            }
+            return null;
+        });
     }
 
     private static Ticket reserveAndOpenTicket(Session session, Path screenshots) throws Exception {

@@ -19,6 +19,8 @@ import java.util.Comparator;
 import java.util.List;
 
 import static com.eventsphere.controllers.BookingUi.*;
+import javafx.scene.control.ProgressBar;
+import javafx.css.PseudoClass;
 
 public final class CheckInController {
     private final AppContext app;
@@ -28,6 +30,9 @@ public final class CheckInController {
     private final Label explanation = text("Enter a ticket ID to look up its status.", "muted");
     private final Label checkedIn = text("0", "checkin-stat-value");
     private final Label expected = text("0", "checkin-stat-value");
+    private final Label symbol = text("◇", "checkin-symbol");
+    private final VBox resultPanel = card(symbol, status, explanation);
+    private final ProgressBar arrivals = new ProgressBar(0);
     private final Button validate;
     private final Button checkIn;
     private List<Event> allEvents;
@@ -56,12 +61,9 @@ public final class CheckInController {
                 field("Expected event", events), field("Ticket ID", ticketId), row(8, validate, checkIn));
         HBox.setHgrow(console, Priority.ALWAYS);
 
-        VBox result = card(status, explanation);
-        result.getStyleClass().add("checkin-result");
-        result.setPrefWidth(325);
-
-        HBox main = new HBox(16, console, result);
-        main.setAlignment(Pos.TOP_LEFT);
+        resultPanel.getStyleClass().add("checkin-result");
+        resultPanel.setPrefWidth(350);
+        HBox main = new HBox(16, console, resultPanel);
         clearResult();
         updateCounts();
         return Ui.page("Ticket check-in", "Verify ticket IDs and record attendee arrivals.", stats(), main);
@@ -74,10 +76,15 @@ public final class CheckInController {
         issued.setMaxWidth(Double.MAX_VALUE);
         HBox.setHgrow(arrived, Priority.ALWAYS);
         HBox.setHgrow(issued, Priority.ALWAYS);
-        return row(16, arrived, issued);
+        arrivals.setMaxWidth(Double.MAX_VALUE);
+        VBox progress = card(text("Arrivals", "booking-field-label"), arrivals);
+        progress.setPrefWidth(240);
+        return row(16, arrived, issued, progress);
     }
 
     private void clearResult() {
+        symbol.setText("◇");
+        styleResult(false, false);
         status.setText("Ready to validate");
         explanation.setText("Enter a ticket ID to look up its status.");
         status.getStyleClass().removeAll("checkin-ok", "checkin-failed");
@@ -102,6 +109,7 @@ public final class CheckInController {
                 }
             }
         }
+        arrivals.setProgress(issued == 0 ? 0 : (double) arrived / issued);
         checkedIn.setText(Long.toString(arrived));
         expected.setText(Long.toString(issued));
     }
@@ -130,6 +138,11 @@ public final class CheckInController {
         }
     }
 
+    private void styleResult(boolean accepted, boolean rejected) {
+        resultPanel.pseudoClassStateChanged(PseudoClass.getPseudoClass("accepted"), accepted);
+        resultPanel.pseudoClassStateChanged(PseudoClass.getPseudoClass("rejected"), rejected);
+    }
+
     private void showResult(CheckInResult result) {
         status.setText(switch (result.status()) {
             case VALID -> "Valid ticket";
@@ -142,6 +155,13 @@ public final class CheckInController {
         boolean accepted = result.status() == CheckInResult.Status.VALID || result.status() == CheckInResult.Status.CHECKED_IN;
         status.getStyleClass().removeAll("checkin-ok", "checkin-failed");
         status.getStyleClass().add(accepted ? "checkin-ok" : "checkin-failed");
+        symbol.setText(switch (result.status()) {
+            case VALID -> "✓";
+            case CHECKED_IN -> "✓✓";
+            case ALREADY_USED, EVENT_MISMATCH -> "!";
+            default -> "×";
+        });
+        styleResult(accepted, !accepted);
         explanation.setText(result.message());
         checkIn.setDisable(result.status() != CheckInResult.Status.VALID);
     }

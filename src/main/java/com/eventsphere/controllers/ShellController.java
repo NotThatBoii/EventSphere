@@ -95,9 +95,9 @@ public final class ShellController {
 
     public void setCompact(boolean value) {
         compact = value;
-        sidebar.setPrefWidth(value ? 72 : 220);
-        sidebar.setMinWidth(value ? 72 : 220);
-        sidebar.setMaxWidth(value ? 72 : 220);
+        sidebar.setPrefWidth(value ? 72 : 184);
+        sidebar.setMinWidth(value ? 72 : 184);
+        sidebar.setMaxWidth(value ? 72 : 184);
         brandText.setVisible(!value);
         brandText.setManaged(!value);
         sidebarFooter.setVisible(!value);
@@ -141,6 +141,7 @@ public final class ShellController {
                 case "Reports" -> new OverviewController(app).reports();
                 default -> new OverviewController(app).dashboard();
             };
+            pageScroll.setFitToHeight(page.equals("Reservations"));
             pageScroll.setContent(view);
         } catch (RuntimeException exception) {
             LOG.log(System.Logger.Level.ERROR, "Could not open " + page, exception);

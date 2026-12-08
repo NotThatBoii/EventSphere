@@ -41,6 +41,10 @@ import java.util.TreeMap;
 import java.util.stream.Collectors;
 
 import static com.eventsphere.controllers.BookingUi.*;
+import javafx.scene.layout.GridPane;
+import javafx.scene.layout.ColumnConstraints;
+import javafx.scene.input.KeyEvent;
+import javafx.scene.control.Tooltip;
 
 public final class ReservationController {
     private static final String SELECTED = "seat-selected";
@@ -48,6 +52,7 @@ public final class ReservationController {
     private final AppContext app;
     private final ComboBox<Event> events = choices(Event::name, "Select an active event");
     private final Label eventDetails = text("", "muted");
+    private final Label room = text("Seating chart", "section-title");
     private final Label availability = text("", "booking-count");
     private final VBox seatMap = new VBox(7);
     private final ScrollPane mapScroll = new ScrollPane(seatMap);
@@ -94,7 +99,7 @@ public final class ReservationController {
         position.setValue(SeatingPosition.CENTER);
         payment.getItems().setAll(PaymentStatus.values());
         payment.setValue(PaymentStatus.PAID);
-        events.setPrefWidth(340);
+        events.setPrefWidth(236);
         LocalDateTime now = LocalDateTime.now();
         events.getItems().setAll(app.eventService().list().stream()
                 .filter(event -> event.status() == EventStatus.ACTIVE && event.endsAt().isAfter(now))
@@ -106,9 +111,26 @@ public final class ReservationController {
         VBox details = detailsPanel();
         details.setMinWidth(285);
         details.setPrefWidth(302);
-        HBox columns = new HBox(16, diagram, details);
-        columns.setAlignment(Pos.TOP_LEFT);
-        HBox.setHgrow(diagram, Priority.ALWAYS);
+        var columns = new GridPane();
+        columns.setHgap(16);
+        columns.setVgap(12);
+        columns.add(diagram, 0, 0);
+        columns.add(details, 1, 0);
+        var flexible = new ColumnConstraints();
+        flexible.setHgrow(Priority.ALWAYS);
+        var rail = new ColumnConstraints(302);
+        columns.getColumnConstraints().addAll(flexible, rail);
+        columns.widthProperty().addListener((property, before, after) -> {
+            boolean stacked = after.doubleValue() < 850;
+            rail.setMinWidth(stacked ? 0 : 302);
+            rail.setPrefWidth(stacked ? 0 : 302);
+            rail.setMaxWidth(stacked ? 0 : 302);
+            columns.setHgap(stacked ? 0 : 16);
+            GridPane.setColumnIndex(details, stacked ? 0 : 1);
+            GridPane.setRowIndex(details, stacked ? 1 : 0);
+        });
+        VBox.setVgrow(columns, Priority.ALWAYS);
+        GridPane.setVgrow(diagram, Priority.ALWAYS);
         Label eventLabel = text("Event", "booking-field-label");
         eventLabel.setLabelFor(events);
         Button bookings = action("View bookings", "button-secondary", () -> app.navigate("Bookings"));
@@ -122,21 +144,29 @@ public final class ReservationController {
         }
         events.setOnAction(event -> loadEvent());
         loadEvent();
-        return Ui.page("Seat reservations", "", top, columns);
+        VBox page = Ui.page("Seat reservations", "", columns);
+        Node heading = page.getChildren().removeFirst();
+        var header = new FlowPane(16, 6, heading, top);
+        header.setAlignment(Pos.CENTER_LEFT);
+        page.getChildren().addFirst(header);
+        return page;
     }
 
     private VBox seatingPanel() {
         seatMap.setAlignment(Pos.TOP_CENTER);
+        seatMap.setMinWidth(Region.USE_PREF_SIZE);
+        mapScroll.setId("reservation-seat-viewport");
         seatMap.getStyleClass().add("seat-map");
         mapScroll.setFitToWidth(true);
         mapScroll.setHbarPolicy(ScrollPane.ScrollBarPolicy.AS_NEEDED);
         mapScroll.setVbarPolicy(ScrollPane.ScrollBarPolicy.AS_NEEDED);
-        mapScroll.setPrefViewportHeight(226);
-        mapScroll.setMinHeight(210);
-        Label stage = text("STAGE", "venue-stage");
-        stage.setMaxWidth(Double.MAX_VALUE);
-        stage.setAlignment(Pos.CENTER);
-        VBox mapFrame = new VBox(6, stage, mapScroll);
+        mapScroll.setPrefViewportHeight(280);
+        mapScroll.setMinHeight(155);
+        mapScroll.setPannable(true);
+        mapScroll.setAccessibleText("Seat map. Use arrow keys to move and Space to select.");
+        VBox mapFrame = new VBox(5, Ui.stageEdge(), mapScroll);
+        VBox.setVgrow(mapScroll, Priority.ALWAYS);
+        VBox.setVgrow(mapFrame, Priority.ALWAYS);
         mapFrame.getStyleClass().add("seat-map-frame");
 
         FlowPane legend = new FlowPane(13, 6,
@@ -152,23 +182,35 @@ public final class ReservationController {
         positionField.setPrefWidth(113);
         VBox budgetField = field("Max group budget (₱)", budget);
         budgetField.setPrefWidth(124);
-        FlowPane preferences = new FlowPane(10, 8, sizeField, categoryField, positionField, budgetField, recommend);
+        FlowPane preferences = new FlowPane(10, 8, sizeField, categoryField, positionField, budgetField);
         preferences.setRowValignment(VPos.BOTTOM);
-        VBox smart = new VBox(9, text("Find seats together", "section-title"), preferences, suggestion);
+        Button adjust = Ui.button("Find seats together  ▾", "button-secondary");
+        preferences.setVisible(false);
+        preferences.managedProperty().bind(preferences.visibleProperty());
+        adjust.setOnAction(e -> {
+            preferences.setVisible(!preferences.isVisible());
+            adjust.setText(preferences.isVisible() ? "Find seats together  ▴" : "Find seats together  ▾");
+        });
+        VBox smart = new VBox(8, row(6, adjust, spacer(), recommend), preferences, suggestion);
         smart.getStyleClass().add("recommendation-panel");
 
-        return card(row(8, text("Seating chart", "section-title"), spacer(), availability),
+        return card(row(8, room, spacer(), availability),
                 eventDetails, mapFrame, legend, smart);
     }
 
     private VBox detailsPanel() {
         confirm.setMaxWidth(Double.MAX_VALUE);
-        VBox summary = new VBox(7, row(5, text("Selected seats", "booking-field-label"), spacer(), clear), seatSummary,
-                row(7, text("Total", "booking-field-label"), spacer(), total));
+        VBox summary = new VBox(5, row(5, text("Selected seats", "booking-field-label"), spacer(), clear), seatSummary);
         summary.getStyleClass().add("reservation-summary");
-        return card(text("Booking details", "section-title"), summary,
-                field("Customer name", customerName), field("Email", customerEmail), field("Phone", customerPhone),
-                field("Simulated payment", payment), confirm, result);
+        VBox fields = new VBox(9, summary, field("Customer name", customerName),
+                field("Email", customerEmail), field("Phone", customerPhone), field("Simulated payment", payment));
+        ScrollPane form = new ScrollPane(fields);
+        form.setFitToWidth(true);
+        form.setMinHeight(130);
+        form.setPrefViewportHeight(340);
+        VBox.setVgrow(form, Priority.ALWAYS);
+        return card(text("Booking details", "section-title"), form,
+                row(7, text("Total", "booking-field-label"), spacer(), total), confirm, result);
     }
 
     private static HBox legendItem(String title, String style) {
@@ -188,7 +230,8 @@ public final class ReservationController {
         } else {
             app.setSelectedEventId(event.id());
             seats = app.bookingService().seats(event.id());
-            eventDetails.setText(event.venueName() + "  ·  " + Ui.DATE_TIME.format(event.startsAt()));
+            room.setText(event.venueName());
+            eventDetails.setText(Ui.DATE_TIME.format(event.startsAt()));
         }
         renderSeats();
     }
@@ -196,6 +239,7 @@ public final class ReservationController {
     private void renderSeats() {
         seatMap.getChildren().clear();
         seatButtons.clear();
+        selectedMapFocus = null;
         long available = seats.stream().filter(seat -> seat.status() == SeatStatus.AVAILABLE).count();
         availability.setText(available + " of " + seats.size() + " available");
         if (seats.isEmpty()) {
@@ -208,14 +252,43 @@ public final class ReservationController {
         for (Seat seat : seats) {
             rows.computeIfAbsent(seat.rowNumber(), ignored -> new ArrayList<>()).add(seat);
         }
-        VBox blocks = new VBox(6);
+        VBox blocks = new VBox(4);
         blocks.setAlignment(Pos.CENTER);
         blocks.setMinWidth(Region.USE_PREF_SIZE);
         for (List<Seat> rowSeats : rows.values()) {
             rowSeats.sort(Comparator.comparingInt(Seat::seatNumber));
+            if (blocks.getChildren().isEmpty()) {
+                HBox headers = row(5, text("", "tier-label"), text("", "seat-row-label"));
+                for (int first = 0; first < rowSeats.size();) {
+                    Seat start = rowSeats.get(first);
+                    int end = first + 1;
+                    while (end < rowSeats.size() && rowSeats.get(end).sectionId() == start.sectionId()
+                            && rowSeats.get(end).seatNumber() == rowSeats.get(end - 1).seatNumber() + 1) end++;
+                    Label section = text(start.sectionName(), "seat-section");
+                    section.setAlignment(Pos.CENTER);
+                    section.setWrapText(false);
+                    double width = (end - first) * 33 - 5;
+                    section.setPrefWidth(width);
+                    section.setMinWidth(width);
+                    tooltip(section, start.sectionName());
+                    headers.getChildren().add(section);
+                    if (end < rowSeats.size()) {
+                        Region aisle = new Region();
+                        aisle.getStyleClass().add("seat-aisle");
+                        headers.getChildren().add(aisle);
+                    }
+                    first = end;
+                }
+                blocks.getChildren().add(headers);
+            }
             Label rowName = text(rowSeats.getFirst().label().replaceFirst("[\\s-]*[0-9]+$", ""), "seat-row-label");
             rowName.setAlignment(Pos.CENTER);
-            HBox seatRow = row(5, rowName);
+            String band = switch (rowSeats.getFirst().category()) {
+                case VIP -> "VIP";
+                case PREMIUM -> "PREM";
+                case GENERAL_ADMISSION -> "GA";
+            };
+            HBox seatRow = row(5, text(band, "tier-label"), rowName);
             seatRow.setAlignment(Pos.CENTER);
             Seat previous = null;
             for (Seat seat : rowSeats) {
@@ -233,11 +306,57 @@ public final class ReservationController {
         StackPane centered = new StackPane(blocks);
         centered.setMinWidth(Region.USE_PREF_SIZE);
         seatMap.getChildren().add(centered);
+        for (Seat seat : seats) {
+            Button button = seatButtons.get(seat.id());
+            if (!button.isDisabled()) {
+                setMapFocus(button);
+                break;
+            }
+        }
         updateSelection();
     }
 
+    private Button selectedMapFocus;
+
+    private void setMapFocus(Button next) {
+        if (selectedMapFocus != null) selectedMapFocus.setFocusTraversable(false);
+        selectedMapFocus = next;
+        next.setFocusTraversable(true);
+    }
+
+    private void moveFocus(Seat origin, KeyEvent event) {
+        int dr = 0;
+        int dc = 0;
+        switch (event.getCode()) {
+            case LEFT -> dc = -1;
+            case RIGHT -> dc = 1;
+            case UP -> dr = -1;
+            case DOWN -> dr = 1;
+            default -> { return; }
+        }
+        event.consume();
+        Seat nearest = null;
+        int distance = Integer.MAX_VALUE;
+        for (Seat candidate : seats) {
+            if (candidate.status() != SeatStatus.AVAILABLE) continue;
+            int rows = candidate.rowNumber() - origin.rowNumber();
+            int cols = candidate.seatNumber() - origin.seatNumber();
+            int forward = rows * dr + cols * dc;
+            if (rows * dc == 0 && cols * dr == 0 && forward > 0 && forward < distance) {
+                nearest = candidate;
+                distance = forward;
+            }
+        }
+        if (nearest != null) {
+            Button next = seatButtons.get(nearest.id());
+            setMapFocus(next);
+            next.requestFocus();
+            scrollToSeat(nearest.id());
+        }
+    }
+
     private Button seatButton(Seat seat) {
-        Button button = action(String.valueOf(seat.seatNumber()), "chart-seat", () -> {
+        Button button = action(seat.seatNumber() + (seat.status() == SeatStatus.RESERVED ? "−" : seat.status() == SeatStatus.CHECKED_IN ? "‖" : ""), "chart-seat", () -> {
             if (!selection.add(seat.id())) {
                 selection.remove(seat.id());
             }
@@ -250,8 +369,11 @@ public final class ReservationController {
         button.setDisable(seat.status() != SeatStatus.AVAILABLE);
         String description = seat.label() + " · " + seat.sectionName() + " · " + categoryName(seat.category())
                 + " · " + Ui.money(seat.priceCentavos()) + " · " + name(seat.status());
+        button.setFocusTraversable(false);
+        button.setOnMousePressed(e -> setMapFocus(button));
+        button.addEventFilter(KeyEvent.KEY_PRESSED, e -> moveFocus(seat, e));
         button.setAccessibleText(description);
-        tooltip(button, description);
+        button.setTooltip(new Tooltip(description));
         seatButtons.put(seat.id(), button);
         return button;
     }
@@ -284,7 +406,9 @@ public final class ReservationController {
         Bounds viewport = mapScroll.getViewportBounds();
         double verticalRange = seatMap.getHeight() - viewport.getHeight();
         if (verticalRange > 0) {
-            mapScroll.setVvalue(Math.clamp((bounds.getCenterY() - viewport.getHeight() / 2) / verticalRange, 0, 1));
+            double offset = mapScroll.getVvalue() * verticalRange;
+            if (bounds.getMinY() < offset || bounds.getMaxY() > offset + viewport.getHeight())
+                mapScroll.setVvalue(Math.clamp((bounds.getCenterY() - viewport.getHeight() / 2) / verticalRange, 0, 1));
         }
         double horizontalRange = seatMap.getWidth() - viewport.getWidth();
         if (horizontalRange > 0) {
@@ -294,13 +418,22 @@ public final class ReservationController {
 
     private void updateSelection() {
         for (Map.Entry<Long, Button> entry : seatButtons.entrySet()) {
-            entry.getValue().getStyleClass().remove(SELECTED);
-            if (selection.contains(entry.getKey())) {
-                entry.getValue().getStyleClass().add(SELECTED);
-            }
+            Button button = entry.getValue();
+            if (button.isDisabled()) continue;
+            boolean picked = selection.contains(entry.getKey());
+            if (picked == button.getStyleClass().contains(SELECTED)) continue;
+            if (picked) button.getStyleClass().add(SELECTED);
+            else button.getStyleClass().remove(SELECTED);
+            String number = button.getText().replace("✓", "");
+            button.setText(picked ? number + "✓" : number);
+            button.setAccessibleText(button.getTooltip().getText() + (picked ? " · selected" : ""));
         }
         List<Seat> chosen = selectedSeats();
-        seatSummary.setText(chosen.isEmpty() ? "Choose seats from the chart." : seatLabels(chosen));
+        seatSummary.setText(chosen.isEmpty() ? "Choose seats from the chart." : seatLabels(chosen) + "\n" +
+                chosen.stream().collect(Collectors.groupingBy(Seat::category, TreeMap::new, Collectors.toList()))
+                        .entrySet().stream().map(group -> group.getValue().size() + " × " +
+                                categoryName(group.getKey()) + " · " + Ui.money(group.getValue().getFirst().priceCentavos()))
+                        .collect(Collectors.joining("\n")));
         clear.setDisable(chosen.isEmpty());
         try {
             total.setText(Ui.money(totalPrice(chosen)));

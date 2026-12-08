@@ -40,3 +40,15 @@ bin/
 *.sqlite
 *.sqlite-*
 .m2-local/
+
+# Local configuration, keys, and scratch files
+.env
+.env.*
+*.pem
+*.key
+*.p12
+*.jks
+*.sqlite3
+*.sqlite3-*
+*.tmp
+~$*

@@ -19,36 +19,20 @@ EventSphere is a native JavaFX organizer application for event ticketing, group 
 
 ![Seat reservations with an adjacent group selected](docs/screenshots/reservations.png)
 
-## Run on Windows
+## Install and launch on Windows
 
-Install **JDK 21**, **Maven 3.9+**, and **Git**. In a new PowerShell window, check that Maven reports Java 21.
+1. Install **JDK 21** and **Apache Maven 3.9 or later**. Set `JAVA_HOME` to the JDK folder and add the Maven `bin` folder to PATH. Open a fresh terminal and run `mvn -version`. Its Java version should be 21.
+2. Download and extract the **main** branch ZIP from GitHub, or run `git clone --branch main https://github.com/NotThatBoii/EventSphere.git`.
+3. Open the extracted project folder containing `pom.xml` and double-click **Launch-EventSphere.bat**. Leave its console open while using the app. The first launch needs internet access to download dependencies. Launch it once before your presentation to populate the Maven cache.
+4. EventSphere creates its local SQLite database and fictional demo records on the new computer. Copy the entire source folder when transferring the project, including `src/main/resources`, `pom.xml`, and the launcher.
 
-```powershell
-java -version
-mvn -version
-```
+### VS Code
 
-If the terminal picks up an older Java or cannot find Maven, load the Windows user settings into that PowerShell session and check again.
+Install the Extension Pack for Java. Choose **File → Open Folder** and select the folder containing `pom.xml`. In **Java: Configure Java Runtime**, select JDK 21. Open **Terminal → New Terminal** and run `mvn compile javafx:run`, or use the Windows launcher.
 
-```powershell
-$env:JAVA_HOME = [Environment]::GetEnvironmentVariable('JAVA_HOME', 'User')
-$mavenInstall = [Environment]::GetEnvironmentVariable('MAVEN_HOME', 'User')
-$env:Path = "$env:JAVA_HOME\bin;$mavenInstall\bin;$env:Path"
-mvn -version
-```
+### Eclipse
 
-Clone the project and launch from the folder containing `pom.xml`. If you already have a checkout, switch to the branch with the application and run the last two commands from that checkout.
-
-```powershell
-git clone --branch feature/eventsphere-desktop https://github.com/NotThatBoii/EventSphere.git
-cd EventSphere
-mvn clean test
-mvn clean javafx:run
-```
-
-The first build downloads the JavaFX modules, SQLite JDBC driver, and JUnit dependencies from Maven Central. Once the app and test commands have run and the dependencies are cached, you can use `mvn -o clean test` and `mvn -o clean javafx:run` offline.
-
-In VS Code, open the project folder with Microsoft's Extension Pack for Java installed and select the JDK 21 runtime. In Eclipse, use **Import → Maven → Existing Maven Projects**, then select JDK 21. Run the same Maven goals from either IDE or its terminal.
+Use **File → Import → Maven → Existing Maven Projects** and choose the folder containing `pom.xml`. Under **Preferences → Java → Installed JREs**, select your JDK 21. Right-click the project, choose **Run As → Maven build…**, enter `compile javafx:run` in **Goals**, select JDK 21 on the **JRE** tab, and click **Run**.
 
 ## Demonstration database
 
@@ -94,7 +78,7 @@ Java 21, JavaFX 21, Maven, FXML, JavaFX CSS, SQLite with JDBC, JUnit 5, and Git.
 
 - [Architecture, UML, and database ER diagram](docs/architecture.md)
 - [Application workflow and recommendation algorithm](docs/workflow-and-seating.md)
-- [December 7 demonstration and professor Q&A](docs/defense-and-demo.md)
+- [Demonstration walkthrough and professor Q&A](docs/defense-and-demo.md)
 
 ## Known limitations
 

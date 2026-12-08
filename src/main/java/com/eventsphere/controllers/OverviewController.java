@@ -40,6 +40,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.stream.Collectors;
+import javafx.scene.layout.StackPane;
 
 public final class OverviewController {
     private static final DateTimeFormatter DAY = DateTimeFormatter.ofPattern("MMM d", Locale.ENGLISH);
@@ -63,7 +64,7 @@ public final class OverviewController {
         List<EventPerformance> highlighted = upcoming.stream().limit(5)
                 .flatMap(event -> all.events().stream().filter(item -> item.id() == event.id())).toList();
 
-        Button create = Ui.button("＋ Create event", "button-primary");
+        Button create = Ui.button("Create event", "button-secondary");
         create.setOnAction(action -> {
             var owner = create.getScene().getWindow();
             app.navigate("Events");
@@ -82,6 +83,9 @@ public final class OverviewController {
                 stat("Recorded revenue", Ui.money(all.revenueCentavos()), "Confirmed and paid"),
                 stat("Average occupancy", percentage(all.averageOccupancy()), "Mean across events"));
 
+        stats.getStyleClass().add("metric-strip");
+        stats.setHgap(0);
+        stats.setVgap(0);
         LineChart<Number, Number> salesChart = lineChart(first, today);
         XYChart.Series<Number, Number> sales = new XYChart.Series<>();
         for (LocalDate date = first; !date.isAfter(today); date = date.plusDays(1)) {
@@ -90,11 +94,29 @@ public final class OverviewController {
         salesChart.getData().add(sales);
         Node occupancy = highlighted.isEmpty() ? Ui.empty("No upcoming events", "Active events will appear here.")
                 : occupancyChart(highlighted, false);
-        GridPane charts = twoColumns(panel("Ticket sales", "Paid tickets · last 14 days", salesChart),
-                panel("Seat occupancy", "Booked seats as a share of capacity · upcoming events", occupancy));
-        GridPane lists = twoColumns(recentBookings(bookings), upcomingEvents(upcoming));
-
-        VBox page = Ui.page("Dashboard", "Track event activity, reservations, and sales.", stats, charts, lists);
+        Node trend = panel("Ticket sales", "Paid tickets · last 14 days", salesChart);
+        Node hero;
+        if (upcoming.isEmpty()) {
+            hero = Ui.empty("No upcoming events", "Create an active event to open reservations.");
+        } else {
+            Event next = upcoming.getFirst();
+            Button open = Ui.button("Reserve seats", "button-primary");
+            open.setOnAction(action -> {
+                app.setSelectedEventId(next.id());
+                app.navigate("Reservations");
+            });
+            Label eventName = BookingUi.text(next.name(), "poster-title");
+            VBox copy = new VBox(9, BookingUi.text("NEXT EVENT", "poster-kicker"), eventName,
+                    BookingUi.text(Ui.DATE_TIME.format(next.startsAt()) + "  ·  " + next.venueName(), "poster-meta"), open);
+            copy.getStyleClass().add("poster-copy");
+            eventName.maxWidthProperty().bind(copy.widthProperty().multiply(.62));
+            hero = StageArt.poster(copy);
+        }
+        GridPane marquee = twoColumns(hero, upcomingEvents(upcoming.stream().skip(1).toList()));
+        marquee.getColumnConstraints().get(0).setPercentWidth(62);
+        marquee.getColumnConstraints().get(1).setPercentWidth(38);
+        VBox page = Ui.page("Dashboard", "", marquee, stats, twoColumns(trend, recentBookings(bookings)),
+                panel("Seat occupancy", "Upcoming events", occupancy));
         Node title = page.getChildren().removeFirst();
         HBox header = new HBox(10, title, spacer(), actions);
         header.setAlignment(Pos.CENTER_LEFT);
@@ -162,6 +184,9 @@ public final class OverviewController {
                 stat("Average occupancy", percentage(snapshot.averageOccupancy()), "Mean across events"),
                 stat("Attendance rate", percentage(snapshot.attendance()), "Check-ins / seats held"));
 
+        metrics.getStyleClass().add("metric-strip");
+        metrics.setHgap(0);
+        metrics.setVgap(0);
         Node trendView = bookingTrend(snapshot.days());
 
         PieChart mix = new PieChart();
@@ -169,19 +194,37 @@ public final class OverviewController {
         mix.setPrefHeight(255);
         mix.setMinHeight(220);
         mix.setLabelsVisible(false);
+        VBox key = new VBox(7);
+        key.setAlignment(Pos.CENTER_LEFT);
         for (TicketCategory category : TicketCategory.values()) {
             long count = snapshot.categorySales().getOrDefault(category.name(), 0L);
             if (count > 0) {
                 PieChart.Data item = new PieChart.Data(humanize(category.name()) + " · " + count, count);
+                String color = switch (category) {
+                    case VIP -> "#C3AEFF";
+                    case PREMIUM -> "#82ACE5";
+                    case GENERAL_ADMISSION -> "#70DDBF";
+                };
+                Label entry = new Label(item.getName());
+                entry.setStyle("-fx-text-fill: " + color);
+                key.getChildren().add(entry);
                 item.nodeProperty().addListener((property, before, node) -> {
                     if (node != null) {
+                        node.setStyle("-fx-pie-color: " + color);
                         Tooltip.install(node, new Tooltip(item.getName()));
                     }
                 });
                 mix.getData().add(item);
             }
         }
-        Node mixView = mix.getData().isEmpty() ? Ui.empty("No paid tickets", "Ticket categories appear after a paid booking.") : mix;
+        mix.setLegendVisible(false);
+        var ring = new StackPane(mix);
+        ring.getChildren().add(BookingUi.text(String.valueOf(snapshot.soldTickets()), "ring-count"));
+        HBox mixPanel = new HBox(12, ring, key);
+        mixPanel.setAlignment(Pos.CENTER);
+        ring.setMinWidth(0);
+        ring.setPrefWidth(185);
+        Node mixView = mix.getData().isEmpty() ? Ui.empty("No paid tickets", "Ticket categories appear after a paid booking.") : mixPanel;
         GridPane trends = twoColumns(panel("Booking trends", "Confirmed bookings by day", trendView),
                 panel("Ticket categories", "Distribution of paid tickets", mixView));
 
@@ -219,6 +262,7 @@ public final class OverviewController {
         for (Event event : events.stream().limit(5).toList()) {
             HBox row = listRow(event.name(), event.venueName(), event.startsAt().format(DAY));
             Button open = Ui.button("Reserve", "");
+            open.setMinWidth(Region.USE_PREF_SIZE);
             open.setOnAction(action -> {
                 app.setSelectedEventId(event.id());
                 app.navigate("Reservations");
@@ -236,7 +280,12 @@ public final class OverviewController {
         Label small = Ui.muted(subtitle);
         VBox text = new VBox(2, name, small);
         text.setMinWidth(0);
-        HBox row = new HBox(8, text, spacer(), Ui.muted(detail));
+        Label meta = Ui.muted(detail);
+        meta.setMinWidth(Region.USE_PREF_SIZE);
+        name.setTooltip(new Tooltip(title));
+        HBox.setHgrow(text, Priority.ALWAYS);
+        text.setMaxWidth(Double.MAX_VALUE);
+        HBox row = new HBox(8, text, meta);
         row.setAlignment(Pos.CENTER_LEFT);
         row.getStyleClass().add("list-row");
         return row;

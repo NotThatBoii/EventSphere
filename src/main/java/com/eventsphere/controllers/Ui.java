@@ -19,6 +19,9 @@ import java.time.format.DateTimeFormatter;
 import java.util.Currency;
 import java.util.Locale;
 import java.util.function.Function;
+import javafx.scene.layout.StackPane;
+import javafx.scene.shape.QuadCurve;
+import javafx.scene.layout.Pane;
 
 public final class Ui {
     public static final DateTimeFormatter DATE_TIME = DateTimeFormatter.ofPattern("MMM d, yyyy · h:mm a", Locale.ENGLISH);
@@ -57,6 +60,27 @@ public final class Ui {
         page.getStyleClass().add("page");
         page.getChildren().addAll(children);
         return page;
+    }
+
+    static StackPane stageEdge() {
+        Label title = new Label("STAGE");
+        title.getStyleClass().add("stage-caption");
+        var curve = new QuadCurve();
+        curve.getStyleClass().add("stage-lip");
+        var drawing = new Pane(curve);
+        curve.startXProperty().bind(drawing.widthProperty().multiply(.16));
+        curve.endXProperty().bind(drawing.widthProperty().multiply(.84));
+        curve.controlXProperty().bind(drawing.widthProperty().multiply(.5));
+        curve.setStartY(31);
+        curve.setEndY(31);
+        curve.setControlY(13);
+        drawing.setMouseTransparent(true);
+        var stage = new StackPane(drawing, title);
+        stage.setAlignment(Pos.TOP_CENTER);
+        stage.setMinHeight(35);
+        stage.setPrefHeight(35);
+        stage.setMaxHeight(35);
+        return stage;
     }
 
     public static Label heading(String text) {

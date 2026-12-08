@@ -123,10 +123,7 @@ final class VenueLayoutEditor extends VBox {
             rows.computeIfAbsent(seat.rowNumber(), key -> new LinkedHashMap<>()).put(seat.seatNumber(), seat);
         }
 
-        Label stage = new Label("STAGE");
-        stage.getStyleClass().add("catalog-stage");
-        stage.setAlignment(Pos.CENTER);
-        stage.setPrefWidth(Math.min(330, venue.seatsPerRow() * SEAT_WIDTH));
+        Node stage = Ui.stageEdge();
 
         HBox titles = seatingRow("");
         for (SeatingSection section : venue.sections()) {
